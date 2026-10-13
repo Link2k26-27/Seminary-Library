@@ -270,6 +270,15 @@
             </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="catalog-admin-search-input" oninput="renderCatalogAdminTable()" placeholder="Search by title, author, ISBN, or book #..." class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <select id="catalog-admin-section-filter" onchange="renderCatalogAdminTable()" class="sm:w-56 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-700">
+                        <option value="ALL">All Sections</option>
+                    </select>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs sm:text-sm">
                         <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200 text-[11px] uppercase tracking-wider">
@@ -895,6 +904,14 @@
             searchFilter.innerHTML = '<option value="ALL">All Sections</option>' + 
                 currentSections.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
 
+            const adminSectionFilter = document.getElementById('catalog-admin-section-filter');
+            if (adminSectionFilter) {
+                const selectedSection = adminSectionFilter.value || 'ALL';
+                adminSectionFilter.innerHTML = '<option value="ALL">All Sections</option>' +
+                    currentSections.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+                adminSectionFilter.value = currentSections.includes(selectedSection) ? selectedSection : 'ALL';
+            }
+
             bookFormSelect.innerHTML = currentSections.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('') +
                 '<option value="__NEW__">+ Add Custom Section</option>';
         }
@@ -936,6 +953,9 @@
 
                 return matchesQuery && matchesSection && matchesAvail;
             });
+
+            // Keep book titles in case-insensitive alphabetical order (A–Z).
+            filtered.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' }));
 
             document.getElementById('catalog-count').textContent = filtered.length;
             const grid = document.getElementById('catalog-grid');
@@ -1174,7 +1194,17 @@
 
         function renderCatalogAdminTable() {
             const tbody = document.getElementById('catalog-admin-table-body');
-            tbody.innerHTML = books.map(b => `
+            const searchInput = document.getElementById('catalog-admin-search-input');
+            const sectionSelect = document.getElementById('catalog-admin-section-filter');
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const sectionFilter = sectionSelect ? sectionSelect.value : 'ALL';
+            const sortedBooks = books.filter(b => {
+                const matchesQuery = [b.title, b.author, b.isbn, b.bookNo, b.section]
+                    .some(value => String(value || '').toLowerCase().includes(query));
+                const matchesSection = sectionFilter === 'ALL' || b.section === sectionFilter;
+                return matchesQuery && matchesSection;
+            }).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' }));
+            tbody.innerHTML = sortedBooks.map(b => `
                 <tr class="hover:bg-slate-50 transition">
                     <td class="py-3 px-4">
                         <span class="font-mono text-xs font-bold text-indigo-600 block">${b.bookNo}</span>
@@ -1635,6 +1665,9 @@
                 const matchesBatch = batchFilter === 'ALL' || s.batch === batchFilter;
                 return matchesQuery && matchesBatch;
             });
+
+            // Sort student names alphabetically (A–Z), ignoring letter case.
+            filtered.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
 
             tbody.innerHTML = filtered.map(s => {
                 const activeCount = issues.filter(i => i.studentId === s.id && i.status !== 'RETURNED').length;
