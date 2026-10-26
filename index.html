@@ -278,6 +278,14 @@
                     <select id="catalog-admin-section-filter" onchange="renderCatalogAdminTable()" class="sm:w-56 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-700">
                         <option value="ALL">All Sections</option>
                     </select>
+                    <select id="catalog-admin-sort" aria-label="Sort books" onchange="renderCatalogAdminTable()" class="sm:w-56 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-700">
+                        <option value="title-asc">Books (A-Z)</option>
+                        <option value="title-desc">Books (Z-A)</option>
+                        <option value="book-no">Book No / ID</option>
+                        <option value="isbn">ISBN</option>
+                        <option value="author-asc">Author Name (A-Z)</option>
+                        <option value="author-desc">Author Name (Z-A)</option>
+                    </select>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs sm:text-sm">
@@ -1196,14 +1204,29 @@
             const tbody = document.getElementById('catalog-admin-table-body');
             const searchInput = document.getElementById('catalog-admin-search-input');
             const sectionSelect = document.getElementById('catalog-admin-section-filter');
+            const sortSelect = document.getElementById('catalog-admin-sort');
             const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
             const sectionFilter = sectionSelect ? sectionSelect.value : 'ALL';
+            const sortBy = sortSelect ? sortSelect.value : 'title-asc';
+            const compareText = (valueA, valueB) => String(valueA || '').localeCompare(
+                String(valueB || ''),
+                undefined,
+                { sensitivity: 'base', numeric: true }
+            );
+            const sortComparators = {
+                'title-asc': (a, b) => compareText(a.title, b.title),
+                'title-desc': (a, b) => compareText(b.title, a.title),
+                'book-no': (a, b) => compareText(a.bookNo || a.id, b.bookNo || b.id),
+                'isbn': (a, b) => compareText(a.isbn, b.isbn),
+                'author-asc': (a, b) => compareText(a.author, b.author),
+                'author-desc': (a, b) => compareText(b.author, a.author)
+            };
             const sortedBooks = books.filter(b => {
                 const matchesQuery = [b.title, b.author, b.isbn, b.bookNo, b.section]
                     .some(value => String(value || '').toLowerCase().includes(query));
                 const matchesSection = sectionFilter === 'ALL' || b.section === sectionFilter;
                 return matchesQuery && matchesSection;
-            }).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' }));
+            }).sort(sortComparators[sortBy] || sortComparators['title-asc']);
             tbody.innerHTML = sortedBooks.map(b => `
                 <tr class="hover:bg-slate-50 transition">
                     <td class="py-3 px-4">
