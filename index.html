@@ -102,6 +102,388 @@
 
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     </script>
+
+    <style id="st-ephrem-visual-refresh">
+        :root {
+            --brand-950: #21105f;
+            --brand-900: #2d167c;
+            --brand-800: #4320a8;
+            --brand-700: #5b35d5;
+            --brand-600: #7049eb;
+            --brand-100: #eee9ff;
+            --ink: #1e1b4b;
+            --muted: #64748b;
+        }
+        body {
+            background:
+                radial-gradient(ellipse at 8% 0%, rgba(196,181,253,.28), transparent 34rem),
+                radial-gradient(ellipse at 96% 16%, rgba(191,219,254,.28), transparent 30rem),
+                #f4f5ff !important;
+            color: var(--ink);
+        }
+        header.sticky {
+            background: linear-gradient(112deg, #21105f 0%, #35208f 54%, #4c2ac4 100%) !important;
+            box-shadow: 0 8px 28px rgba(49, 26, 130, .24) !important;
+            border-bottom: 1px solid rgba(255,255,255,.18);
+        }
+        header .header-row { min-height: 4.5rem; }
+        header .brand-icon {
+            background: linear-gradient(145deg, #7357f2, #4826bd) !important;
+            border: 1px solid rgba(255,255,255,.25) !important;
+            box-shadow: 0 5px 16px rgba(13,5,55,.25);
+        }
+        header .brand-title { letter-spacing: -.025em; }
+        #desktop-nav-links button {
+            border: 1px solid transparent;
+            border-radius: 12px !important;
+            transition: .2s ease;
+        }
+        #desktop-nav-links button:hover,
+        #desktop-nav-links button.bg-indigo-800 {
+            background: rgba(255,255,255,.16) !important;
+            border-color: rgba(255,255,255,.2) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+        }
+        #role-badge {
+            background: rgba(255,255,255,.12) !important;
+            border-color: rgba(255,255,255,.22) !important;
+            color: #f5f3ff !important;
+        }
+        header button[onclick="handleAuthAction()"] {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9) !important;
+            border: 1px solid rgba(255,255,255,.2);
+            box-shadow: 0 5px 14px rgba(20,8,76,.25);
+        }
+        header button[onclick="handleAuthAction()"]:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+        main { padding-top: 2rem !important; padding-bottom: 3rem !important; }
+        main .tab-content > .bg-white,
+        main .tab-content > div.bg-white,
+        #tab-search > .bg-white {
+            border: 1px solid #e3ddff !important;
+            border-radius: 20px !important;
+            box-shadow: 0 10px 28px rgba(49, 34, 120, .08) !important;
+        }
+        #tab-search > .bg-white {
+            background: linear-gradient(135deg, rgba(255,255,255,.98), rgba(248,247,255,.98)) !important;
+            padding: 1.35rem !important;
+            margin-bottom: 1.8rem !important;
+        }
+        input:not([type="checkbox"]):not([type="radio"]),
+        select, textarea {
+            border-color: #d9d3f5 !important;
+            border-radius: 12px !important;
+            background-color: #fbfaff !important;
+            color: #25204f !important;
+            transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none !important;
+            border-color: #8064ed !important;
+            box-shadow: 0 0 0 4px rgba(124, 92, 230, .14) !important;
+            background: #fff !important;
+        }
+        #tab-search input, #tab-search select {
+            min-height: 46px;
+        }
+        #catalog-count { color: #5b35d5; }
+        #tab-search h2 {
+            color: #342078 !important;
+            letter-spacing: .035em;
+        }
+        #catalog-grid { gap: 1.15rem !important; }
+        #catalog-grid > div:not(.col-span-full) {
+            position: relative;
+            border: 1px solid #e3ddff !important;
+            border-radius: 18px !important;
+            background: rgba(255,255,255,.97) !important;
+            box-shadow: 0 5px 16px rgba(43, 28, 111, .07) !important;
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+        }
+        #catalog-grid > div:not(.col-span-full):hover {
+            transform: translateY(-4px);
+            border-color: #b9a9ff !important;
+            box-shadow: 0 14px 28px rgba(70, 47, 160, .14) !important;
+        }
+        #catalog-grid > div:not(.col-span-full)::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 4px;
+            border-radius: 18px 18px 0 0;
+            background: linear-gradient(90deg, #6d45e8, #a78bfa);
+        }
+        #catalog-grid > div:nth-child(3n + 2):not(.col-span-full)::before {
+            background: linear-gradient(90deg, #2995e8, #7dd3fc);
+        }
+        #catalog-grid > div:nth-child(3n):not(.col-span-full)::before {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+        #catalog-grid > div:nth-child(3n + 1):not(.col-span-full) { border-color: #ded6ff !important; }
+        #catalog-grid > div:nth-child(3n + 2):not(.col-span-full) { border-color: #d5e9ff !important; }
+        #catalog-grid > div:nth-child(3n):not(.col-span-full) { border-color: #ffe7c2 !important; }
+        #catalog-grid > div > div:first-child { padding: 1.35rem !important; }
+        #catalog-grid h3 {
+            color: #17153f !important;
+            font-size: 1.02rem !important;
+            letter-spacing: -.015em;
+        }
+        #catalog-grid > div > div:first-child > div:last-child {
+            background: #f5f3ff !important;
+            border: 1px solid #e5defe !important;
+            border-radius: 12px !important;
+        }
+        #catalog-grid > div:nth-child(3n + 2) > div:first-child > div:last-child {
+            background: #eff7ff !important;
+            border-color: #dbeafe !important;
+        }
+        #catalog-grid > div:nth-child(3n) > div:first-child > div:last-child {
+            background: #fff8ed !important;
+            border-color: #ffebc9 !important;
+        }
+        #catalog-grid > div > div:last-child {
+            background: #faf9ff !important;
+            border-top: 1px solid #eeeaff !important;
+            padding: .8rem 1.25rem !important;
+        }
+        #catalog-grid button,
+        main button[type="submit"],
+        main button.bg-indigo-600,
+        main button.bg-indigo-700 {
+            background: linear-gradient(135deg, #7655ee, #4c27c9) !important;
+            border: 1px solid rgba(91, 53, 213, .25) !important;
+            border-radius: 10px !important;
+            box-shadow: 0 4px 10px rgba(91, 53, 213, .2);
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+        #catalog-grid button:hover,
+        main button[type="submit"]:hover,
+        main button.bg-indigo-600:hover,
+        main button.bg-indigo-700:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 7px 15px rgba(91, 53, 213, .25);
+        }
+        main button.bg-white,
+        main button.border {
+            border-radius: 10px;
+        }
+        #tab-issues table, #tab-catalog-admin table, #tab-students table {
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: hidden;
+            border-radius: 14px;
+        }
+        #tab-issues thead, #tab-catalog-admin thead, #tab-students thead {
+            background: #f0edff !important;
+        }
+        #tab-issues th, #tab-catalog-admin th, #tab-students th {
+            color: #49349a !important;
+            font-weight: 700;
+            letter-spacing: .025em;
+        }
+        #tab-issues tbody tr:hover, #tab-catalog-admin tbody tr:hover, #tab-students tbody tr:hover {
+            background: #f8f6ff;
+        }
+        .tab-content h2.text-xl, .tab-content h2.text-lg {
+            color: #29205f !important;
+            letter-spacing: -.025em;
+        }
+        .tab-content .border-b {
+            border-color: #e8e2ff !important;
+        }
+        /* Dialogs and forms */
+        [role="dialog"] > div, .fixed.inset-0 > div {
+            border-radius: 20px !important;
+            border: 1px solid #e4ddff !important;
+            box-shadow: 0 24px 70px rgba(28, 16, 79, .28) !important;
+        }
+        label { color: #39316b !important; }
+        footer { color: #7c78a0; }
+        @media (max-width: 767px) {
+            main { padding-top: 1.15rem !important; }
+            #tab-search > .bg-white { padding: 1rem !important; }
+            #catalog-grid { gap: .9rem !important; }
+            #catalog-grid > div > div:first-child { padding: 1.05rem !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+        }
+    </style>
+
+
+    <style id="st-ephrem-motion-enhancements">
+        /* Subtle entrance motion */
+        @keyframes pageRiseIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes softGlow {
+            0%, 100% { box-shadow: 0 8px 24px rgba(91, 53, 213, .10); }
+            50%      { box-shadow: 0 12px 32px rgba(91, 53, 213, .18); }
+        }
+        @keyframes gradientDrift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-3px); }
+        }
+        @keyframes statusPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .22); }
+            50%      { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
+        }
+        @keyframes underlineIn {
+            from { transform: scaleX(.25); opacity: .45; }
+            to   { transform: scaleX(1); opacity: 1; }
+        }
+
+        main { animation: pageRiseIn .55s ease-out both; }
+        #tab-search > .bg-white {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        #tab-search > .bg-white::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 210px;
+            height: 210px;
+            right: -85px;
+            top: -135px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(167,139,250,.22), transparent 68%);
+            pointer-events: none;
+        }
+        header.sticky {
+            background-size: 180% 180% !important;
+            animation: gradientDrift 14s ease infinite;
+        }
+        #catalog-grid > div:not(.col-span-full) {
+            animation: pageRiseIn .45s ease both;
+        }
+        #catalog-grid > div:not(.col-span-full):nth-child(2) { animation-delay: .04s; }
+        #catalog-grid > div:not(.col-span-full):nth-child(3) { animation-delay: .08s; }
+        #catalog-grid > div:not(.col-span-full):nth-child(4) { animation-delay: .12s; }
+        #catalog-grid > div:not(.col-span-full):nth-child(5) { animation-delay: .16s; }
+        #catalog-grid > div:not(.col-span-full):nth-child(6) { animation-delay: .20s; }
+
+        #catalog-grid > div:not(.col-span-full):hover {
+            transform: translateY(-6px) scale(1.008);
+        }
+        #catalog-grid button,
+        main button[type="submit"],
+        main button.bg-indigo-600,
+        main button.bg-indigo-700 {
+            background-size: 160% 160% !important;
+            position: relative;
+            overflow: hidden;
+        }
+        #catalog-grid button::after,
+        main button[type="submit"]::after,
+        main button.bg-indigo-600::after,
+        main button.bg-indigo-700::after {
+            content: "";
+            position: absolute;
+            top: -60%;
+            left: -75%;
+            width: 42%;
+            height: 220%;
+            transform: rotate(24deg);
+            background: rgba(255,255,255,.18);
+            transition: left .55s ease;
+            pointer-events: none;
+        }
+        #catalog-grid button:hover::after,
+        main button[type="submit"]:hover::after,
+        main button.bg-indigo-600:hover::after,
+        main button.bg-indigo-700:hover::after {
+            left: 140%;
+        }
+        #catalog-grid > div > div:first-child > span,
+        #catalog-grid > div > div:first-child .rounded-full {
+            transition: transform .2s ease, filter .2s ease;
+        }
+        #catalog-grid > div:hover > div:first-child .rounded-full {
+            filter: saturate(1.12);
+        }
+        #role-badge { animation: softGlow 4.5s ease-in-out infinite; }
+        #catalog-grid [class*="text-green"],
+        #catalog-grid [class*="bg-green"] {
+            transition: transform .2s ease;
+        }
+        #catalog-grid > div:hover [class*="bg-green"] {
+            animation: statusPulse 1.8s ease-in-out infinite;
+        }
+        #desktop-nav-links button {
+            position: relative;
+            overflow: hidden;
+        }
+        #desktop-nav-links button::after {
+            content: "";
+            position: absolute;
+            left: 18%;
+            right: 18%;
+            bottom: 4px;
+            height: 2px;
+            border-radius: 99px;
+            background: #c4b5fd;
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform .2s ease;
+        }
+        #desktop-nav-links button:hover::after,
+        #desktop-nav-links button.bg-indigo-800::after {
+            transform: scaleX(1);
+        }
+        .tab-content h2.text-xl::after,
+        .tab-content h2.text-lg::after {
+            content: "";
+            display: block;
+            width: 54px;
+            height: 3px;
+            margin-top: 8px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #7049eb, #b69cff);
+            transform-origin: left;
+            animation: underlineIn .5s ease-out both;
+        }
+        input:not([type="checkbox"]):not([type="radio"]):hover,
+        select:hover, textarea:hover {
+            border-color: #b7a6f5 !important;
+        }
+        input:not([type="checkbox"]):not([type="radio"]):focus,
+        select:focus, textarea:focus {
+            transform: translateY(-1px);
+        }
+        /* Keep motion restrained and accessible */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+
+<style id="dashboard-cards">
+        #dashboard-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+        .dashboard-stat { --accent: #5b35d5; --tint: #f0edff; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .75rem; padding: 1.1rem 1.25rem; background: #fff; border: 1px solid #e3ddff; border-top: 4px solid var(--accent); border-radius: 16px; box-shadow: 0 6px 18px rgba(49,34,120,.08); }
+        .dashboard-stat[hidden] { display: none; }
+        .dashboard-stat p { font-size: .85rem; font-weight: 600; color: #475569; }
+        .stat-icon { grid-column: 2; grid-row: 1 / span 3; display: flex; padding: .7rem; border-radius: 12px; color: var(--accent); background: var(--tint); }
+        .stat-number { grid-column: 1; font-size: 2rem; line-height: 1.2; font-weight: 800; color: #17153f; font-variant-numeric: tabular-nums; }
+        .stat-foot { grid-column: 1; font-size: .75rem; color: #64748b; }
+        .stat-available { --accent: #047857; --tint: #ecfdf5; }
+        .stat-issued { --accent: #b45309; --tint: #fffbeb; }
+        .stat-students { --accent: #0369a1; --tint: #f0f9ff; }
+        .dashboard-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
 
@@ -155,6 +537,24 @@
 
         <!-- TAB 1: BOOK FINDER (Public & Staff) -->
         <section id="tab-search" class="tab-content">
+            <!-- Animated Library Dashboard Overview -->
+            <section id="library-dashboard" class="mb-7">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[.18em] text-indigo-500 mb-1">Library at a glance</p>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Dashboard Overview</h2>
+                    </div>
+                    <div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-3 py-1.5 self-start">
+                        <span class="dashboard-live-dot"></span> Live library statistics
+                    </div>
+                </div>
+                <div id="dashboard-grid">
+                    <div class="dashboard-stat stat-books"><div class="stat-icon"><i data-lucide="library"></i></div><p>Total Books</p><div class="stat-number" id="stat-total-books" data-value="0">0</div><span class="stat-foot">Copies in collection</span></div>
+                    <div class="dashboard-stat stat-available"><div class="stat-icon"><i data-lucide="book-check"></i></div><p>Available Books</p><div class="stat-number" id="stat-available-books" data-value="0">0</div><span class="stat-foot">Ready to be borrowed</span></div>
+                    <div class="dashboard-stat stat-issued"><div class="stat-icon"><i data-lucide="book-open-check"></i></div><p>Issued Books</p><div class="stat-number" id="stat-issued-books" data-value="0">0</div><span class="stat-foot">Currently on loan</span></div>
+                    <div class="dashboard-stat stat-students" id="stat-card-students" hidden><div class="stat-icon"><i data-lucide="users-round"></i></div><p>Registered Students</p><div class="stat-number" id="stat-registered-students" data-value="0">0</div><span class="stat-foot">Library members</span></div>
+                </div>
+            </section>
             <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 mb-6">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                     <!-- Search Input -->
@@ -690,6 +1090,36 @@
             return allRows;
         }
 
+        function animateDashboardStat(id, target) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            target = Math.max(0, Number(target) || 0);
+            const start = Number(el.dataset.value || 0);
+            el.dataset.value = String(target);
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reducedMotion || start === target) { el.textContent = target.toLocaleString(); return; }
+            const duration = 850, startTime = performance.now();
+            function tick(now) {
+                const progress = Math.min(1, (now - startTime) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(start + (target - start) * eased).toLocaleString();
+                if (progress < 1 && el.dataset.value === String(target)) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        function updateLibraryDashboard() {
+            const total = books.reduce((sum, b) => sum + (Number(b.totalCopies) || 0), 0);
+            const available = books.reduce((sum, b) => sum + (Number(b.availCopies) || 0), 0);
+            const issued = Math.max(0, total - available);
+            animateDashboardStat('stat-total-books', total);
+            animateDashboardStat('stat-available-books', available);
+            animateDashboardStat('stat-issued-books', issued);
+            // Public visitors don't load student records, so hide that card for them
+            document.getElementById('stat-card-students').hidden = currentRole === 'PUBLIC';
+            animateDashboardStat('stat-registered-students', students.length);
+        }
+
         async function fetchAllDataFromSupabase() {
             try {
                 const [booksData, studentsData, issuesData] = await Promise.all([
@@ -724,6 +1154,7 @@
                 renderIssuesTable();
                 renderCatalogAdminTable();
                 renderStudentDirectory();
+                updateLibraryDashboard();
             } catch (err) {
                 console.error('Error fetching data from Supabase:', err);
                 showToast('Unable to load library data. Check your Supabase policies/configuration.', 'error');
